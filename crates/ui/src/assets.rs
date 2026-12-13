@@ -48,6 +48,7 @@ icons![
     Close => "close",
     Plus => "plus",
     Search => "search",
+    Tag => "tag",
     Subfolders => "subfolders",
     FolderPlus => "folder-plus",
     Cut => "cut",

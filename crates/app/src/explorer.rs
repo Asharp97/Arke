@@ -77,6 +77,7 @@ mod sortopts;
 mod status_chip;
 mod status_total;
 mod tag_editor;
+mod tag_filter;
 mod toolbar;
 mod top_bar;
 mod tree;
@@ -233,6 +234,7 @@ actions!(
 
 pub(crate) fn bind_keys(cx: &mut App) {
     tag_editor::bind_keys(cx);
+    tag_filter::bind_keys(cx);
     // The confirmation and conflict dialogs' Tab and Enter (the window binds them too).
     crate::components::dialog::bind_keys(cx);
     path_bar::bind_keys(cx);
@@ -886,6 +888,7 @@ pub(crate) struct Explorer {
     tags_revision: u64,
     tag_editor: Option<Entity<tag_editor::TagEditor>>,
     tag_editor_subscription: Option<Subscription>,
+    tag_filter: tag_filter::TagFilter,
     pub(crate) services: Services,
     events_tx: flume::Sender<AppEvent>,
     dir_service: DirService,
@@ -1304,6 +1307,7 @@ impl Explorer {
             tags_revision: settings.read(cx).tags_revision,
             tag_editor: None,
             tag_editor_subscription: None,
+            tag_filter: tag_filter::TagFilter::new(cx),
             services,
             events_tx,
             dir_service,

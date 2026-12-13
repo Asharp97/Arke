@@ -47,7 +47,7 @@ pub(crate) const FACETS: [Facet; 3] = [Facet::Type, Facet::Size, Facet::Date];
 
 /// Inputs a filter result depends on: directory, content version, sort, query. Any change means
 /// recompute.
-pub(super) type FilterKey = (Gen, u64, SortSpec, String);
+pub(super) type FilterKey = (Gen, u64, SortSpec, String, super::tag_filter::TagSelection);
 
 /// A filter result and the inputs it was made from.
 pub(super) struct Filtered {
@@ -833,10 +833,12 @@ impl Explorer {
         self.filter.inflight = Some(key.clone());
         let fs = Arc::clone(&self.services.fs);
         let (tx, rx) = flume::unbounded::<Found>();
+        let tags = key.4.clone();
         spawn_thread("content-filter", move || {
             let candidates: Vec<Entry> = filter_by_query(&entries, &query)
                 .unwrap_or_default()
                 .into_iter()
+                .filter(|entry| tags.matches(entry))
                 .filter(worth_reading)
                 .collect();
             total.store(candidates.len(), Ordering::Relaxed);

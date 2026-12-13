@@ -109,6 +109,7 @@ mod tab_drag;
 mod tab_menu;
 mod tab_strip;
 mod tabs;
+mod tag_filter;
 mod tags;
 mod tests_columns;
 mod tests_commands;

@@ -269,7 +269,19 @@ impl Explorer {
     }
 
     pub(super) fn is_filtering(&self) -> bool {
-        !self.search.mode && !self.query.trim().is_empty()
+        !self.search.mode && (!self.query.trim().is_empty() || self.tag_filter.selection.active())
+    }
+
+    /// Every input to the folder's text and tag filters, including asynchronous content searches.
+    pub(super) fn filter_key(&self) -> Option<FilterKey> {
+        let model = self.model.as_ref()?;
+        Some((
+            model.generation,
+            model.version,
+            model.sorted_by,
+            self.query.clone(),
+            self.tag_filter.selection.clone(),
+        ))
     }
 
     pub(super) fn ensure_filtered(&mut self, cx: &mut Context<Self>) {
@@ -278,18 +290,14 @@ impl Explorer {
             return;
         }
         let Some(model) = &self.model else { return };
-        let key: FilterKey = (
-            model.generation,
-            model.version,
-            model.sorted_by,
-            self.query.clone(),
-        );
+        let Some(key) = self.filter_key() else { return };
         if self.filter.result.as_ref().is_some_and(|f| f.key == key)
             || self.filter.inflight.as_ref() == Some(&key)
         {
             return;
         }
         let entries = Arc::clone(&model.entries);
+        let tags = key.4.clone();
         let query = Query::parse(&self.query, crate::platform::sys::clock());
         if query.content_needle().is_some() {
             self.start_content_filter(key, entries, query, cx);
@@ -297,7 +305,11 @@ impl Explorer {
         }
         self.filter.content = None;
         if entries.len() <= INLINE_FILTER_MAX {
-            let result = filter_by_query(&entries, &query).unwrap_or_default();
+            let result = filter_by_query(&entries, &query)
+                .unwrap_or_else(|| entries.to_vec())
+                .into_iter()
+                .filter(|entry| tags.matches(entry))
+                .collect();
             self.filter.result = Some(Filtered {
                 key,
                 entries: Arc::new(result),
@@ -311,14 +323,17 @@ impl Explorer {
         self.filter.task = Some(cx.spawn(async move |this, cx| {
             let result = cx
                 .background_executor()
-                .spawn(async move { filter_by_query(&entries, &query).unwrap_or_default() })
+                .spawn(async move {
+                    filter_by_query(&entries, &query)
+                        .unwrap_or_else(|| entries.to_vec())
+                        .into_iter()
+                        .filter(|entry| tags.matches(entry))
+                        .collect()
+                })
                 .await;
             let _ = this.update(cx, |this, cx| {
                 this.filter.inflight = None;
-                let current = this
-                    .model
-                    .as_ref()
-                    .map(|m| (m.generation, m.version, m.sorted_by, this.query.clone()));
+                let current = this.filter_key();
                 if this.is_filtering() && current.as_ref() == Some(&key) {
                     this.filter.result = Some(Filtered {
                         key,
@@ -442,6 +457,7 @@ impl Explorer {
         }
         self.query.clear();
         self.filter_terms.clear();
+        self.tag_filter.selection = super::tag_filter::TagSelection::default();
         // A scope still waiting for the first character goes too, with its "Search in this
         // folder" root.
         if self.search.waiting.take().is_some() {

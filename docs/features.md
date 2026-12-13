@@ -19,6 +19,11 @@ used. Feedback in [issues](https://github.com/Koimsurai/Arke/issues) is welcome.
   including **Untagged**. Labels ignore case and accept commas or semicolons as separators.
   In Details view, enable **Tags** in **Visible columns** or the column header's right-click menu;
   click its header to sort, or drag its edge to resize it.
+  Use **Tags** above the file list to filter by several tags at once. The checkbox list shows
+  the tags present in this folder and their item counts; **Match any** combines them, while
+  **Match all** requires every selected tag. Search long tag lists, remove individual selected
+  chips, or use **Clear all**. Tag filters combine with the name and content filters and clear
+  when navigating to another folder. Tags are displayed in their own column, without name badges.
   They are saved in Arke's settings by path; moving or renaming an item requires assigning its
   labels again.
 - Tabs you can pin, name or save as workspaces, in the sidebar, on top or in the title bar.

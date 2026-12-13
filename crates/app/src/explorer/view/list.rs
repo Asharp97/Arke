@@ -722,7 +722,6 @@ impl Explorer {
                 .text_ellipsis()
                 .text_size(theme::fs_12())
                 .child(self.shown_name_of(entry))
-                .when(!entry.tags.is_empty(), |d| d.child(format!(" [{}]", entry.tags)))
                 .on_mouse_down(
                     MouseButton::Left,
                     cx.listener(move |this, _: &gpui::MouseDownEvent, _, _| {

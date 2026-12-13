@@ -561,6 +561,7 @@ impl Explorer {
     }
 
     pub(super) fn after_content_change(&mut self, cx: &mut Context<Self>) {
+        self.sync_tag_catalog(cx);
         self.tree_prune();
         self.tree_apply_restore(cx);
         self.ensure_sorted(cx);
@@ -574,6 +575,12 @@ impl Explorer {
     fn commit_navigation(&mut self, pending: PendingNav, path: &Path, sorted_by: SortSpec) -> bool {
         self.failed = None;
         let previous = self.model.as_ref().map(|m| m.path.clone());
+        if previous
+            .as_ref()
+            .is_none_or(|from| arke_core::path::key(from) != arke_core::path::key(path))
+        {
+            self.tag_filter.new_folder();
+        }
         // Where the pane was: the page over it, else the folder.
         let from = self.here();
         let to = Location::Folder(path.to_path_buf());

@@ -210,6 +210,7 @@ impl Explorer {
     /// needed (preview, parent, folder sizes).
     fn before_render(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.on_frame(window, cx);
+        self.sync_tag_catalog(cx);
         self.follow_localized(cx);
         // Windows' type names arrive after the first sort: order by what the column shows.
         if self.sort.uses(SortColumn::Type)
@@ -322,6 +323,7 @@ impl Render for Explorer {
                     // beside its accent edge (D779).
                     .children((self.pane.split && self.pane.active).then(active_tint))
                     .child(self.render_pane_bar(window, cx))
+                    .children(self.render_tag_filter_bar(window, cx))
                     .child(
                         div()
                             .flex()

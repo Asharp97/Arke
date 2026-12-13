@@ -1,5 +1,94 @@
 _version: 2
 
+tag_filter.title:
+  en: Filter by tags
+  zh-TW: 依標籤篩選
+  zh-CN: 按标签筛选
+  de: Nach Tags filtern
+  es: Filtrar por etiquetas
+  pt-BR: Filtrar por etiquetas
+  ja: タグで絞り込む
+  ru: Фильтр по меткам
+  fr: Filtrer par étiquettes
+  ko: 태그로 필터링
+tag_filter.folder:
+  en: Filter this folder
+  zh-TW: 篩選此資料夾
+  zh-CN: 筛选此文件夹
+  de: Diesen Ordner filtern
+  es: Filtrar esta carpeta
+  pt-BR: Filtrar esta pasta
+  ja: このフォルダーを絞り込む
+  ru: Фильтровать эту папку
+  fr: Filtrer ce dossier
+  ko: 이 폴더 필터링
+tag_filter.search:
+  en: Find a tag
+  zh-TW: 尋找標籤
+  zh-CN: 查找标签
+  de: Tag suchen
+  es: Buscar una etiqueta
+  pt-BR: Buscar etiqueta
+  ja: タグを検索
+  ru: Найти метку
+  fr: Rechercher une étiquette
+  ko: 태그 찾기
+tag_filter.any:
+  en: Match any
+  zh-TW: 符合任一標籤
+  zh-CN: 匹配任一标签
+  de: Beliebiger Tag
+  es: Cualquiera
+  pt-BR: Qualquer uma
+  ja: いずれかに一致
+  ru: Любая метка
+  fr: Au moins une
+  ko: 하나 이상 일치
+tag_filter.all:
+  en: Match all
+  zh-TW: 符合所有標籤
+  zh-CN: 匹配所有标签
+  de: Alle Tags
+  es: Todas
+  pt-BR: Todas
+  ja: すべてに一致
+  ru: Все метки
+  fr: Toutes
+  ko: 모두 일치
+tag_filter.clear:
+  en: Clear all
+  zh-TW: 全部清除
+  zh-CN: 全部清除
+  de: Alle löschen
+  es: Borrar todo
+  pt-BR: Limpar tudo
+  ja: すべて解除
+  ru: Сбросить все
+  fr: Tout effacer
+  ko: 모두 지우기
+tag_filter.done:
+  en: Done
+  zh-TW: 完成
+  zh-CN: 完成
+  de: Fertig
+  es: Listo
+  pt-BR: Concluído
+  ja: 完了
+  ru: Готово
+  fr: Terminé
+  ko: 완료
+tag_filter.no_tags:
+  en: No matching tags
+  zh-TW: 沒有符合的標籤
+  zh-CN: 没有匹配的标签
+  de: Keine passenden Tags
+  es: No hay etiquetas coincidentes
+  pt-BR: Nenhuma etiqueta correspondente
+  ja: 一致するタグがありません
+  ru: Нет подходящих меток
+  fr: Aucune étiquette correspondante
+  ko: 일치하는 태그 없음
+
 col.tags:
   en: Tags
   zh-TW: 標籤
