@@ -345,6 +345,13 @@ pub(crate) const MENU_PREFS: &[MenuPref] = &[
         note: None,
     },
     MenuPref {
+        key: "edit_tags",
+        switch_id: Some("menu-pref-edit_tags"),
+        icon: Icon::Tag,
+        label: &["tags.title"],
+        note: None,
+    },
+    MenuPref {
         key: "shelf",
         switch_id: Some("menu-pref-shelf"),
         icon: Icon::Shelf,
@@ -1033,6 +1040,7 @@ fn preview_rows(s: &Settings) -> Vec<Option<PreviewRow>> {
         None,
         row("new_window", Icon::External, "menu.open_new_window"),
         Some(preview_row(Some("open_with"), Icon::OpenWith, open_with)),
+        row("edit_tags", Icon::Tag, "tags.title"),
         row("shelf", Icon::Shelf, "menu.add_to_shelf"),
         row("copy_path", Icon::CopyPath, "menu.copy_path"),
         row("relative_path", Icon::CopyPath, "menu.copy_relative_path"),

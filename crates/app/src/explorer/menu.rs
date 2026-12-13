@@ -306,7 +306,8 @@ const fn glyph_for(command: MenuCommand) -> Option<Icon> {
         C::Cut | C::DropMove | C::MoveToPeer => Icon::Cut,
         C::Copy | C::CopyAddress | C::DropCopy | C::CopyToPeer | C::CopyText => Icon::Copy,
         C::Paste => Icon::Paste,
-        C::Rename | C::EditAddress | C::EditTags => Icon::Rename,
+        C::Rename | C::EditAddress => Icon::Rename,
+        C::EditTags => Icon::Tag,
         C::Delete | C::DeleteForever | C::ClearHistory | C::DropRecycle | C::DropDelete => {
             Icon::Trash
         }

@@ -181,6 +181,8 @@ actions!(
         OpenInSplit,
         /// Alt+Enter: the Properties window for the selection.
         ShowProperties,
+        /// Ctrl+E: edit labels for the selected files and folders.
+        EditTags,
         OpenLocation,
         GoUp,
         GoBack,
@@ -314,6 +316,7 @@ pub(crate) fn bind_keys(cx: &mut App) {
         KeyBinding::new("ctrl-h", ToggleHidden, root),
         KeyBinding::new("ctrl-shift-c", CopyAsPath, root),
         KeyBinding::new("ctrl-shift-a", AddToShelf, root),
+        KeyBinding::new("ctrl-e", EditTags, root),
     ]);
     // Same as Explorer: Ctrl+Shift+6 details, Ctrl+Shift+1/2/3/4 extra large, large, medium and
     // small icons. The photo wall takes Ctrl+Shift+9, which Explorer leaves free (its 5, 7 and 8

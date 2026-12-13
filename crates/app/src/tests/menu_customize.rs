@@ -66,6 +66,40 @@ fn labels_at(view: &Entity<Explorer>, cx: &mut VisualTestContext, level: usize) 
     })
 }
 
+#[gpui::test]
+fn edit_tags_switch_updates_the_settings_preview(cx: &mut TestAppContext) {
+    let fs = FakeFs::new();
+    fs.insert_dir(r"C:\o", vec![file("a.txt", 1)]);
+    let (_ws, cx) = setup_workspace(cx, fs, r"C:\o");
+    cx.simulate_resize(size(px(1400.), px(3000.)));
+    cx.dispatch_action(crate::workspace::OpenSettings);
+    cx.run_until_parked();
+    settings_category(cx, &t!("settings.context_menu"));
+    refresh(cx);
+    assert!(cx.debug_bounds("menu-row edit_tags").is_some());
+    assert!(cx.debug_bounds("menu-preview edit_tags").is_some());
+
+    press_as(cx, "Switch", &t!("tags.title"));
+    refresh(cx);
+    assert!(
+        settings(cx)
+            .menu_hidden
+            .iter()
+            .any(|key| key == "edit_tags")
+    );
+    assert!(cx.debug_bounds("menu-preview edit_tags").is_none());
+
+    press_as(cx, "Switch", &t!("tags.title"));
+    refresh(cx);
+    assert!(
+        !settings(cx)
+            .menu_hidden
+            .iter()
+            .any(|key| key == "edit_tags")
+    );
+    assert!(cx.debug_bounds("menu-preview edit_tags").is_some());
+}
+
 /// A folder's menu has "New file…" and "New folder…" in "New", reached with the keyboard too,
 /// and New folder as a button in the icon row; a file's menu has neither. "Move to new folder"
 /// can be turned off (#190).

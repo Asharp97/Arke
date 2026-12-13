@@ -352,6 +352,7 @@ pub(crate) static COMMANDS: &[Command] = &[
         crate::explorer::ops::DeletePermanently
     ),
     command!("rename", EXPLORER, ["f2"], crate::explorer::ops::RenameFile),
+    command!("edit_tags", EXPLORER, ["ctrl-e"], crate::explorer::EditTags),
     command!(
         files "new_folder",
         EXPLORER,

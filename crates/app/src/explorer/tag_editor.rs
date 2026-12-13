@@ -8,7 +8,7 @@ use gpui::{
 };
 use rust_i18n::t;
 
-use super::Explorer;
+use super::{EditTags, Explorer};
 use crate::components::{Button, Dialog, DialogButtons, field};
 use crate::settings::SettingsStore;
 use crate::text_input::{InputEvent, TextInput};
@@ -116,6 +116,17 @@ impl Render for TagEditor {
 }
 
 impl Explorer {
+    pub(super) fn edit_selected_tags(
+        &mut self,
+        _: &EditTags,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if self.tag_editor.is_none() {
+            self.edit_tags(&self.menu_targets(), window, cx);
+        }
+    }
+
     pub(super) fn edit_tags(
         &mut self,
         targets: &[(PathBuf, bool)],

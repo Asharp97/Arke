@@ -5,6 +5,66 @@ use crate::explorer::groups::Row;
 use crate::settings::{Settings, SettingsStore};
 
 #[gpui::test]
+fn ctrl_e_edits_the_selection_when_the_menu_entry_is_hidden(cx: &mut TestAppContext) {
+    let fs = FakeFs::new();
+    fs.insert_dir(r"C:\s", vec![dir("folder"), file("a.txt", 1)]);
+    let (view, cx) = setup(cx, fs, Arc::default(), r"C:\s");
+    wait_until(cx, &view, "listing", loaded(r"C:\s"));
+    let title = t!("tags.title").into_owned();
+    super::screen::connect(cx);
+    cx.simulate_keystrokes("escape ctrl-e");
+    assert!(
+        !super::screen::Screen::read(cx)
+            .labels("Dialog")
+            .contains(&title)
+    );
+
+    right_click(&view, cx, Some(0));
+    assert_eq!(
+        view.update(cx, |v, _| v
+            .context_menu
+            .open
+            .as_ref()
+            .unwrap()
+            .shortcut_of(&title)),
+        Some("Ctrl+E")
+    );
+    cx.simulate_keystrokes("escape");
+    cx.update(|_, cx| {
+        SettingsStore::global(cx).update(cx, |store, cx| {
+            store.update(|s| s.menu_hidden.push("edit_tags".into()), cx);
+        });
+    });
+    cx.run_until_parked();
+    for row in [0, 1] {
+        right_click(&view, cx, Some(row));
+        assert!(!menu_labels(&view, cx).unwrap().contains(&title));
+        cx.simulate_keystrokes("escape");
+    }
+
+    cx.simulate_keystrokes("ctrl-a ctrl-e");
+    assert!(
+        super::screen::Screen::read(cx)
+            .labels("Dialog")
+            .contains(&title)
+    );
+    cx.simulate_input("work");
+    // Repeating the shortcut must preserve the open editor's unsaved text.
+    cx.simulate_keystrokes("ctrl-e enter");
+    wait_until(cx, &view, "labels from shortcut", |v| {
+        v.model.as_ref().is_some_and(|m| {
+            m.complete && m.entries.len() == 2 && m.entries.iter().all(|e| &*e.tags == "work")
+        })
+    });
+    let saved = cx.update(|_, cx| {
+        let store = SettingsStore::global(cx);
+        serde_json::from_slice::<Settings>(&serde_json::to_vec(&store.read(cx).settings).unwrap())
+            .unwrap()
+    });
+    assert!(saved.menu_hidden.iter().any(|key| key == "edit_tags"));
+}
+
+#[gpui::test]
 fn tags_editor_applies_to_the_whole_selection(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
     fs.insert_dir(r"C:\s", vec![dir("folder"), file("a.txt", 1)]);

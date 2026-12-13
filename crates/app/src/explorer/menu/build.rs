@@ -823,7 +823,7 @@ impl Explorer {
             }
             entries.push(super::open_with::open_with_submenu(apps));
         }
-        entries.push(item(t!("tags.title"), None, C::EditTags));
+        entries.push(item(t!("tags.title"), Some("Ctrl+E"), C::EditTags));
         entries.push(item(
             lab("shelf", t!("menu.add_to_shelf")),
             Some("Ctrl+Shift+A"),
@@ -1117,6 +1117,7 @@ fn pref_key(entry: &MenuEntry) -> Option<&'static str> {
             C::KeepOnDevice | C::FreeUpSpace => Some("cloud"),
             C::AddToShelf => Some("shelf"),
             C::MoveToNewFolder => Some("move_new_folder"),
+            C::EditTags => Some("edit_tags"),
             _ => None,
         },
         MenuEntry::Submenu { shell: true, .. } => Some("more_options"),

@@ -14,7 +14,9 @@ used. Feedback in [issues](https://github.com/Koimsurai/Arke/issues) is welcome.
 - The Photos view (Ctrl+Shift+9) lays pictures out in close columns at their own shapes, none
   cropped, with the month on top and the years along the scrollbar.
 - Each folder remembers its view and sort.
-- Add Arke labels to files and folders with **Edit tags…** in their right-click menu. Choose
+- Add Arke labels to selected files and folders with **Ctrl+E** or **Edit tags…** in their
+  right-click menu. Hide that menu entry with **Settings → Context menu → Edit tags…**;
+  the keyboard shortcut remains available. Choose
   **Sort → Tags**, then enable grouping in View options to make sections for each set of tags,
   including **Untagged**. Labels ignore case and accept commas or semicolons as separators.
   In Details view, enable **Tags** in **Visible columns** or the column header's right-click menu;

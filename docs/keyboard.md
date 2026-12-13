@@ -81,6 +81,7 @@ Changing files:
 | Ctrl+Z | Undo the last file operation |
 | Ctrl+Y or Ctrl+Shift+Z | Redo |
 | Ctrl+Shift+A | Add to shelf |
+| Ctrl+E | Edit tags for the selected files and folders, even when the context menu entry is hidden |
 | Ctrl+H | Show or hide hidden items |
 
 In confirmation dialogs (before deleting, on an extension change, and the Recycle Bin's), the
