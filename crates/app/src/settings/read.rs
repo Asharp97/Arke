@@ -95,6 +95,7 @@ macro_rules! settings {
 
 settings! {
     plain:
+        file_tags
         pinned favorites quick_access_seen recycle_pinned recent one_tab_per_folder preview_pane
         external_preview external_preview_switch global_search search_skip_build_dirs
         search_history search_network search_network_auto search_network_excluded
@@ -108,7 +109,7 @@ settings! {
         folder_sizes hide_dotfiles show_protected single_click point_to_select show_checkboxes
         status_chip group_rows details_tree full_dates show_modified show_created column_widths
         preview_width preview_split preview_info_hidden look_width look_height column_view_widths
-        show_type show_size show_extension show_attributes show_link_target show_dimensions
+        show_type show_size show_extension show_attributes show_link_target show_dimensions show_tags
         column_order decimal_sizes tray_icon menu_hidden menu_order menu_pinned menu_pin_owners
         menu_pin_types menu_pin_seen pin_hint_seen expand_more_options more_options_rows mft_list
         shortcuts recent_commands update_auto update_checked update_dismissed update_route

@@ -11,6 +11,8 @@ use crate::time::civil_from_days;
 /// Column a listing is sorted by.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Default)]
 pub enum SortColumn {
+    /// Arke labels in alphabetical order, with files and folders in the same tag groups.
+    Tags,
     /// Name in natural order ("file2" before "file10"), case-insensitive.
     #[default]
     Name,
@@ -38,7 +40,7 @@ impl SortColumn {
     pub const fn starts_ascending(self) -> bool {
         matches!(
             self,
-            Self::Name | Self::Type | Self::Extension | Self::Attributes
+            Self::Name | Self::Type | Self::Extension | Self::Attributes | Self::Tags
         )
     }
 }
@@ -273,7 +275,7 @@ impl SortSpec {
     /// Whether folders form their own block (everything but "folders and files together").
     #[must_use]
     pub const fn folders_apart(&self) -> bool {
-        !self.mixed
+        !self.mixed && !matches!(self.column, SortColumn::Tags)
     }
 
     /// Whether the folder block comes before the files: always with [`Self::always_first`];
@@ -482,6 +484,7 @@ fn column_cmp(
     types: &TypeKeys,
 ) -> Ordering {
     match column {
+        SortColumn::Tags => a.tags.cmp(&b.tags),
         // Name is the final tiebreaker too; as a key it decides on its own.
         SortColumn::Name => name_cmp(a, b),
         SortColumn::Modified => a.modified.cmp(&b.modified),

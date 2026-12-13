@@ -823,6 +823,7 @@ impl Explorer {
             }
             entries.push(super::open_with::open_with_submenu(apps));
         }
+        entries.push(item(t!("tags.title"), None, C::EditTags));
         entries.push(item(
             lab("shelf", t!("menu.add_to_shelf")),
             Some("Ctrl+Shift+A"),

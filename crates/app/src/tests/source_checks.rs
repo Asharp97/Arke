@@ -985,6 +985,10 @@ const SHARED_STATE: &[(&str, &str)] = &[
         "display preference: set only in prefs::apply, which bumps prefs::Revision",
     ),
     (
+        "prefs.rs SHOW_TAGS",
+        "display preference: set only in prefs::apply, which bumps prefs::Revision",
+    ),
+    (
         "prefs.rs SHOW_EXTENSION",
         "display preference: set only in prefs::apply, which bumps prefs::Revision",
     ),

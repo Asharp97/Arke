@@ -257,6 +257,80 @@ fn saved_width(cx: &mut VisualTestContext, col: Col) -> Option<u16> {
     })
 }
 
+/// Tags are offered with the other visible columns, render for files and folders, and use
+/// the same header sorting, resizing and saved visibility as the other columns.
+#[gpui::test]
+fn tags_column_can_be_enabled_sorted_resized_and_hidden(cx: &mut TestAppContext) {
+    let fs = FakeFs::new();
+    fs.insert_dir(
+        r"C:\tags",
+        vec![
+            dir("folder"),
+            file("a.txt", 1),
+            file("b.txt", 1),
+            file("plain.txt", 1),
+        ],
+    );
+    let (view, cx) = setup(cx, fs, Arc::default(), r"C:\tags");
+    wait_until(cx, &view, "listing", loaded(r"C:\tags"));
+    apply_prefs(cx);
+    assert!(!columns(&view, cx).iter().any(|(col, ..)| *col == Col::Tags));
+    cx.update(|window, cx| {
+        view.update(cx, |v, cx| {
+            v.open_header_menu(point(px(300.), px(60.)), window, cx);
+        });
+    });
+    assert!(
+        menu_labels(&view, cx)
+            .unwrap()
+            .contains(&t!("col.tags").into_owned())
+    );
+    run_command(&view, cx, MenuCommand::ToggleColumn(Col::Tags));
+    change_settings(cx, |s| {
+        s.show_modified = false;
+        s.show_type = false;
+        s.show_size = false;
+        for (name, tag) in [("folder", "work"), ("a.txt", "work"), ("b.txt", "personal")] {
+            s.file_tags.insert(
+                arke_core::path::key(&Path::new(r"C:\tags").join(name)),
+                vec![tag.into()],
+            );
+        }
+    });
+    wait_until(cx, &view, "labels loaded", |v| {
+        v.model
+            .as_ref()
+            .is_some_and(|m| m.entries.iter().any(|e| &*e.tags == "work"))
+    });
+    assert_eq!(header_read(cx), header_names(&[Col::Name, Col::Tags]));
+    assert!(cx.debug_bounds("cell-tags").is_some());
+    click_header(&view, cx, Col::Tags, Modifiers::none());
+    wait_until(cx, &view, "tags ascending", |v| {
+        names(v) == ["plain.txt", "b.txt", "a.txt", "folder"]
+    });
+    assert_eq!(key(&view, cx, Col::Tags), Some((0, true)));
+    click_header(&view, cx, Col::Tags, Modifiers::none());
+    wait_until(cx, &view, "tags descending", |v| {
+        names(v) == ["folder", "a.txt", "b.txt", "plain.txt"]
+    });
+    let initial_width = crate::prefs::width(Col::Tags);
+    drag_divider(&view, cx, Col::Tags, px(60.));
+    assert_eq!(crate::prefs::width(Col::Tags), initial_width + px(60.));
+    assert_eq!(
+        saved_width(cx, Col::Tags),
+        Some(f32::from(initial_width + px(60.)) as u16)
+    );
+    cx.update(|window, cx| {
+        view.update(cx, |v, cx| {
+            v.open_header_menu(point(px(300.), px(60.)), window, cx);
+        });
+    });
+    run_command(&view, cx, MenuCommand::ToggleColumn(Col::Tags));
+    apply_prefs(cx);
+    assert!(!columns(&view, cx).iter().any(|(col, ..)| *col == Col::Tags));
+    assert!(!cx.update(|_, cx| SettingsStore::global(cx).read(cx).settings.show_tags));
+}
+
 /// Each column's divider is on its right edge, like Explorer's: dragging Size's makes Size wider
 /// and leaves the columns before it alone; dragging Name's sizes Name and moves every other
 /// column along. Both are saved, Name's too.

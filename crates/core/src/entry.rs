@@ -6,6 +6,8 @@ use std::time::SystemTime;
 /// One directory entry. Names are `Arc<str>` so cloning the whole list only bumps refcounts.
 #[derive(Clone, Debug)]
 pub struct Entry {
+    /// Arke labels, normalized and joined with commas; populated by the directory service.
+    pub tags: Arc<str>,
     /// File name only, as listed (original case).
     pub name: Arc<str>,
     /// Lowercase name for sorting and type-ahead, computed on the background thread.
@@ -143,6 +145,7 @@ impl Entry {
             Arc::clone(&name)
         };
         Self {
+            tags: crate::tags::empty(),
             name,
             sort_key,
             kind,
@@ -190,6 +193,7 @@ impl Entry {
     #[must_use]
     pub fn renamed(&self, name: &str) -> Self {
         Self {
+            tags: Arc::clone(&self.tags),
             created: self.created,
             ..Self::new(name, self.kind, self.size, self.modified, self.attributes)
         }

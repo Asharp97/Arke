@@ -95,13 +95,14 @@ pub(super) fn default_view(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyE
 }
 
 /// The columns a folder can be sorted by.
-pub(super) fn sort_by_options() -> [(SortBy, Cow<'static, str>); 5] {
+pub(super) fn sort_by_options() -> [(SortBy, Cow<'static, str>); 6] {
     [
         (SortBy::Name, t!("col.name")),
         (SortBy::Modified, t!("col.modified")),
         (SortBy::Type, t!("col.type")),
         (SortBy::Size, t!("col.size")),
         (SortBy::Created, t!("col.created")),
+        (SortBy::Tags, t!("col.tags")),
     ]
 }
 

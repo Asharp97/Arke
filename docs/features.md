@@ -14,6 +14,13 @@ used. Feedback in [issues](https://github.com/Koimsurai/Arke/issues) is welcome.
 - The Photos view (Ctrl+Shift+9) lays pictures out in close columns at their own shapes, none
   cropped, with the month on top and the years along the scrollbar.
 - Each folder remembers its view and sort.
+- Add Arke labels to files and folders with **Edit tags…** in their right-click menu. Choose
+  **Sort → Tags**, then enable grouping in View options to make sections for each set of tags,
+  including **Untagged**. Labels ignore case and accept commas or semicolons as separators.
+  In Details view, enable **Tags** in **Visible columns** or the column header's right-click menu;
+  click its header to sort, or drag its edge to resize it.
+  They are saved in Arke's settings by path; moving or renaming an item requires assigning its
+  labels again.
 - Tabs you can pin, name or save as workspaces, in the sidebar, on top or in the title bar.
   Middle-click or Ctrl+click a folder in the sidebar, on Home or in the address bar to open it in a
   new tab (Ctrl+double-click in the file list); Ctrl+middle-click opens it and switches to it.

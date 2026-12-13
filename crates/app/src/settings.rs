@@ -616,6 +616,7 @@ pub(crate) enum NavScope {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub(crate) enum SortBy {
+    Tags,
     #[default]
     Name,
     Modified,
@@ -631,6 +632,7 @@ impl SortBy {
     /// The list column this sorts by.
     pub(crate) const fn column(self) -> SortColumn {
         match self {
+            Self::Tags => SortColumn::Tags,
             Self::Name => SortColumn::Name,
             Self::Modified => SortColumn::Modified,
             Self::Type => SortColumn::Type,
@@ -645,6 +647,7 @@ impl SortBy {
     /// The stored name for a list column (`SortColumn` lives in core and has no serde).
     pub(crate) const fn from_column(column: SortColumn) -> Self {
         match column {
+            SortColumn::Tags => Self::Tags,
             SortColumn::Name => Self::Name,
             SortColumn::Modified => Self::Modified,
             SortColumn::Type => Self::Type,
@@ -685,6 +688,7 @@ pub(crate) struct ColumnWidths {
     pub(crate) attributes: Option<u16>,
     pub(crate) link_target: Option<u16>,
     pub(crate) dimensions: Option<u16>,
+    pub(crate) tags: Option<u16>,
     pub(crate) location: Option<u16>,
     /// Keys this version doesn't know, such as a later version's: kept and written back as they
     /// were, as [`Settings::other`] is.
@@ -705,6 +709,7 @@ impl ColumnWidths {
             Col::Attributes => self.attributes,
             Col::LinkTarget => self.link_target,
             Col::Dimensions => self.dimensions,
+            Col::Tags => self.tags,
             Col::Location => self.location,
         }
     }
@@ -721,6 +726,7 @@ impl ColumnWidths {
             Col::Attributes => &mut self.attributes,
             Col::LinkTarget => &mut self.link_target,
             Col::Dimensions => &mut self.dimensions,
+            Col::Tags => &mut self.tags,
             Col::Location => &mut self.location,
         };
         *slot = width;
@@ -838,6 +844,8 @@ impl TableTime {
     reason = "one bool per on/off setting in settings.json"
 )]
 pub(crate) struct Settings {
+    /// Arke labels for files and folders, keyed by normalized absolute path.
+    pub(crate) file_tags: arke_core::tags::Labels,
     /// Schema version of the file (see [`SETTINGS_VERSION`]); 0 when the file has none, while
     /// new settings are of this version.
     pub(crate) version: u32,
@@ -1075,6 +1083,8 @@ pub(crate) struct Settings {
     pub(crate) show_attributes: bool,
     pub(crate) show_link_target: bool,
     pub(crate) show_dimensions: bool,
+    /// Arke labels in a sortable Details column, hidden by default.
+    pub(crate) show_tags: bool,
     /// Details columns after Name, left to right, as dragged in the header (`prefs::Col` keys).
     /// Unknown keys are ignored and missing columns keep their default place, so files from
     /// other versions still load.
@@ -1187,6 +1197,7 @@ impl Default for Settings {
     fn default() -> Self {
         Self {
             version: SETTINGS_VERSION,
+            file_tags: arke_core::tags::Labels::new(),
             pinned: Vec::new(),
             favorites: None,
             quick_access_seen: None,
@@ -1288,6 +1299,7 @@ impl Default for Settings {
             show_attributes: false,
             show_link_target: false,
             show_dimensions: false,
+            show_tags: false,
             column_order: Vec::new(),
             decimal_sizes: false,
             tray_icon: true,
@@ -1611,6 +1623,8 @@ impl Settings {
 }
 
 pub(crate) struct SettingsStore {
+    pub(crate) tags: Arc<arke_core::tags::TagStore>,
+    pub(crate) tags_revision: u64,
     pub(crate) settings: Settings,
     /// The settings file has been read; defaults are used until then.
     pub(crate) loaded: bool,
@@ -1673,6 +1687,8 @@ impl SettingsStore {
     /// The global settings on `path`, at the defaults until the file is read.
     fn unread(path: Option<PathBuf>, cx: &mut App) -> Entity<Self> {
         let store = cx.new(|cx| Self {
+            tags: Arc::default(),
+            tags_revision: 0,
             settings: Settings::default(),
             loaded: false,
             last_session_folder: None,
@@ -1730,6 +1746,8 @@ impl SettingsStore {
         }
         let merged = loaded != file;
         self.settings = loaded;
+        self.tags.replace(&self.settings.file_tags);
+        self.tags_revision = self.tags_revision.wrapping_add(1);
         cx.notify();
         if merged {
             self.schedule_save(cx);
@@ -1751,6 +1769,10 @@ impl SettingsStore {
         f(&mut self.settings);
         if self.settings == before {
             return;
+        }
+        if self.settings.file_tags != before.file_tags {
+            self.tags.replace(&self.settings.file_tags);
+            self.tags_revision = self.tags_revision.wrapping_add(1);
         }
         cx.notify();
         if self.loaded {

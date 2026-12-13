@@ -189,6 +189,7 @@ impl Explorer {
                 .update(cx, |p, cx| p.render_quick_look(window, cx)),
             self.render_confirm(window, cx),
             self.render_conflicts(window, cx),
+            self.tag_editor.clone().map(IntoElement::into_any_element),
         ]
         .into_iter()
         .flatten()

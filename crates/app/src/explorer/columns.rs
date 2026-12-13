@@ -210,6 +210,7 @@ impl Explorer {
                 let _ = tx.send(AppEvent::ParentIo { column: id, event });
             }),
         );
+        service = service.with_tags(Arc::clone(&self.tags));
         if let Some(probe) = self.services.shell.net_probe() {
             service = service.with_probe(probe);
         }

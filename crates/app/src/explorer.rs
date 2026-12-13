@@ -76,6 +76,7 @@ mod sort_filter;
 mod sortopts;
 mod status_chip;
 mod status_total;
+mod tag_editor;
 mod toolbar;
 mod top_bar;
 mod tree;
@@ -231,6 +232,7 @@ actions!(
 );
 
 pub(crate) fn bind_keys(cx: &mut App) {
+    tag_editor::bind_keys(cx);
     // The confirmation and conflict dialogs' Tab and Enter (the window binds them too).
     crate::components::dialog::bind_keys(cx);
     path_bar::bind_keys(cx);
@@ -880,6 +882,10 @@ impl RowFold {
 }
 
 pub(crate) struct Explorer {
+    tags: Arc<arke_core::tags::TagStore>,
+    tags_revision: u64,
+    tag_editor: Option<Entity<tag_editor::TagEditor>>,
+    tag_editor_subscription: Option<Subscription>,
     pub(crate) services: Services,
     events_tx: flume::Sender<AppEvent>,
     dir_service: DirService,
@@ -1294,6 +1300,10 @@ impl Explorer {
         };
 
         let mut this = Self {
+            tags: Arc::clone(&settings.read(cx).tags),
+            tags_revision: settings.read(cx).tags_revision,
+            tag_editor: None,
+            tag_editor_subscription: None,
             services,
             events_tx,
             dir_service,
@@ -1422,6 +1432,7 @@ impl Explorer {
         cx: &mut Context<Self>,
     ) -> (flume::Sender<AppEvent>, DirService, SearchService, Task<()>) {
         let (events_tx, events_rx) = flume::unbounded::<AppEvent>();
+        let tags = Arc::clone(&SettingsStore::global(cx).read(cx).tags);
         let io_tx = events_tx.clone();
         let mut dir_service = DirService::new(
             Arc::clone(&services.fs),
@@ -1429,6 +1440,7 @@ impl Explorer {
                 let _ = io_tx.send(AppEvent::Io(event));
             }),
         );
+        dir_service = dir_service.with_tags(tags);
         if let Some(probe) = services.shell.net_probe() {
             dir_service = dir_service.with_probe(probe);
         }
@@ -1467,6 +1479,12 @@ impl Explorer {
     }
 
     fn on_settings_changed(&mut self, settings: Entity<SettingsStore>, cx: &mut Context<Self>) {
+        let tags_revision = settings.read(cx).tags_revision;
+        if self.tags_revision != tags_revision {
+            self.tags_revision = tags_revision;
+            self.reload(cx);
+            self.parent_relist();
+        }
         let settings = settings.read(cx).settings.clone();
         // Saved SFTP locations may sign in with a key file (settings load after startup).
         for place in &settings.remote_places {

@@ -189,6 +189,8 @@ pub(super) fn name_cell(
             .flex_1()
             .min_w_0()
             .flex()
+            .items_center()
+            .gap(theme::s_6())
             .child(
                 div()
                     .debug_selector({
@@ -202,6 +204,17 @@ pub(super) fn name_cell(
                         d.on_mouse_down(MouseButton::Left, press)
                     }),
             )
+            .when(!entry.tags.is_empty(), |d| {
+                d.child(
+                    div()
+                        .min_w_0()
+                        .max_w(theme::scaled_px(160.))
+                        .truncate()
+                        .text_size(theme::fs_12())
+                        .text_color(theme::text_muted())
+                        .child(format!("[{}]", entry.tags)),
+                )
+            })
             .into_any_element(),
     }
 }

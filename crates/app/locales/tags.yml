@@ -1,0 +1,68 @@
+_version: 2
+
+col.tags:
+  en: Tags
+  zh-TW: 標籤
+  zh-CN: 标签
+  de: Tags
+  es: Etiquetas
+  pt-BR: Etiquetas
+  ja: タグ
+  ru: Метки
+  fr: Étiquettes
+  ko: 태그
+group.untagged:
+  en: Untagged
+  zh-TW: 無標籤
+  zh-CN: 无标签
+  de: Ohne Tags
+  es: Sin etiquetas
+  pt-BR: Sem etiquetas
+  ja: タグなし
+  ru: Без меток
+  fr: Sans étiquette
+  ko: 태그 없음
+tags.title:
+  en: Edit tags…
+  zh-TW: 編輯標籤…
+  zh-CN: 编辑标签…
+  de: Tags bearbeiten…
+  es: Editar etiquetas…
+  pt-BR: Editar etiquetas…
+  ja: タグを編集…
+  ru: Изменить метки…
+  fr: Modifier les étiquettes…
+  ko: 태그 편집…
+tags.placeholder:
+  en: work, urgent
+  zh-TW: 工作, 緊急
+  zh-CN: 工作, 紧急
+  de: arbeit, dringend
+  es: trabajo, urgente
+  pt-BR: trabalho, urgente
+  ja: 仕事, 至急
+  ru: работа, срочно
+  fr: travail, urgent
+  ko: 업무, 긴급
+tags.help:
+  en: "Separate tags with commas or semicolons. Saving replaces the tags on every selected item. Leave empty to remove all tags."
+  zh-TW: "以逗號或分號分隔標籤。儲存會取代所有選取項目的標籤。留白可移除全部標籤。"
+  zh-CN: "用逗号或分号分隔标签。保存会替换所有选中项目的标签。留空可删除全部标签。"
+  de: "Tags mit Kommas oder Semikolons trennen. Speichern ersetzt die Tags aller ausgewählten Elemente. Leer lassen, um alle Tags zu entfernen."
+  es: "Separa las etiquetas con comas o punto y coma. Guardar reemplaza las etiquetas de todos los elementos seleccionados. Déjalo vacío para eliminarlas."
+  pt-BR: "Separe as etiquetas com vírgulas ou ponto e vírgula. Salvar substitui as etiquetas de todos os itens selecionados. Deixe vazio para removê-las."
+  ja: "タグはコンマまたはセミコロンで区切ります。保存すると選択したすべての項目のタグが置き換わります。空欄にするとすべてのタグを削除します。"
+  ru: "Разделяйте метки запятыми или точками с запятой. Сохранение заменяет метки всех выбранных элементов. Оставьте поле пустым, чтобы удалить метки."
+  fr: "Séparez les étiquettes par des virgules ou des points-virgules. Enregistrer remplace les étiquettes de tous les éléments sélectionnés. Laissez vide pour les supprimer."
+  ko: "쉼표나 세미콜론으로 태그를 구분하세요. 저장하면 선택한 모든 항목의 태그가 바뀝니다. 모두 삭제하려면 비워 두세요."
+tags.save:
+  en: Save
+  zh-TW: 儲存
+  zh-CN: 保存
+  de: Speichern
+  es: Guardar
+  pt-BR: Salvar
+  ja: 保存
+  ru: Сохранить
+  fr: Enregistrer
+  ko: 저장

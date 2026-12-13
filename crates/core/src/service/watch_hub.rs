@@ -335,6 +335,8 @@ mod tests {
         let events: Events = Arc::default();
         let sink = Arc::clone(&events);
         let job = Job {
+            tags: None,
+            path: PathBuf::new(),
             generation: 1,
             fs: crate::fake::FakeFs::new(),
             current: Arc::new(AtomicU64::new(1)),

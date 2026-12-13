@@ -323,6 +323,7 @@ fn on_off(on: bool) -> Cow<'static, str> {
 
 fn sort_name(by: SortBy) -> Cow<'static, str> {
     match by {
+        SortBy::Tags => t!("col.tags"),
         SortBy::Name => t!("col.name"),
         SortBy::Modified => t!("col.modified"),
         SortBy::Type => t!("col.type"),

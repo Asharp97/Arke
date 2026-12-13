@@ -118,6 +118,7 @@ impl Explorer {
             C::SelectAllText => self.preview.update(cx, PreviewPane::select_all_text),
             C::Paste => self.paste_files(&PasteFiles, window, cx),
             C::Rename => self.rename_file(&RenameFile, window, cx),
+            C::EditTags => self.edit_tags(&targets, window, cx),
             C::Delete => self.delete_files(&DeleteFiles, window, cx),
             C::DeleteForever => self.delete_permanently(&DeletePermanently, window, cx),
             C::NewFolder => self.new_folder(&NewFolder, window, cx),

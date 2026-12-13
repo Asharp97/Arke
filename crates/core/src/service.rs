@@ -131,6 +131,7 @@ pub type Sink = Arc<dyn Fn(IoEvent) + Send + Sync>;
 
 /// Lists and watches directories on background threads (see the module docs).
 pub struct DirService {
+    tags: Option<Arc<crate::tags::TagStore>>,
     fs: Arc<dyn Fs>,
     current: Arc<AtomicU64>,
     sink: Sink,
@@ -212,6 +213,7 @@ impl DirService {
     /// Creates the service without network handling (see [`Self::with_probe`]); spawns nothing yet.
     pub fn new(fs: Arc<dyn Fs>, sink: Sink) -> Self {
         Self {
+            tags: None,
             fs,
             current: Arc::new(AtomicU64::new(0)),
             sink,
@@ -239,6 +241,13 @@ impl DirService {
         self
     }
 
+    /// Attaches Arke labels to listings and watch updates on their background threads.
+    #[must_use]
+    pub fn with_tags(mut self, tags: Arc<crate::tags::TagStore>) -> Self {
+        self.tags = Some(tags);
+        self
+    }
+
     /// Generation of the latest [`Self::navigate`]; events with other generations are stale.
     pub fn current_gen(&self) -> Gen {
         self.current.load(Ordering::Acquire)
@@ -249,6 +258,8 @@ impl DirService {
         let generation = self.current.fetch_add(1, Ordering::AcqRel) + 1;
         self.stop_threads();
         let job = Job {
+            tags: self.tags.clone(),
+            path: path.clone(),
             generation,
             fs: Arc::clone(&self.fs),
             current: Arc::clone(&self.current),
@@ -321,6 +332,8 @@ impl Drop for DirService {
 
 #[derive(Clone)]
 struct Job {
+    tags: Option<Arc<crate::tags::TagStore>>,
+    path: PathBuf,
     generation: Gen,
     fs: Arc<dyn Fs>,
     current: Arc<AtomicU64>,
@@ -341,8 +354,26 @@ impl Job {
         self.current.load(Ordering::Acquire) != self.generation
     }
 
-    fn send(&self, event: IoEvent) {
+    fn send(&self, mut event: IoEvent) {
         if !self.is_stale() {
+            if let Some(tags) = &self.tags {
+                match &mut event {
+                    IoEvent::Listing {
+                        path,
+                        entries,
+                        sorted_by,
+                        ..
+                    } => {
+                        let entries = Arc::make_mut(entries);
+                        tags.decorate(path, entries);
+                        if sorted_by.uses(crate::SortColumn::Tags) {
+                            sorted_by.sort(entries);
+                        }
+                    }
+                    IoEvent::Delta { delta, .. } => tags.decorate(&self.path, &mut delta.upserts),
+                    _ => {}
+                }
+            }
             (self.sink)(event);
         }
     }

@@ -368,11 +368,24 @@ fn name_group(entry: &Entry) -> String {
 /// own section.
 fn group_of(entry: &Entry, column: SortColumn, folders_apart: bool, today: Today) -> String {
     let dir = entry.is_dir_like();
-    if dir && (folders_apart || !matches!(column, SortColumn::Modified | SortColumn::Created)) {
+    if dir
+        && (folders_apart
+            || !matches!(
+                column,
+                SortColumn::Modified | SortColumn::Created | SortColumn::Tags
+            ))
+    {
         // Same localized "folder" label as the Type column.
         return arke_core::format::type_label(entry);
     }
     match column {
+        SortColumn::Tags => {
+            if entry.tags.is_empty() {
+                t!("group.untagged").into_owned()
+            } else {
+                entry.tags.to_string()
+            }
+        }
         SortColumn::Name => name_group(entry),
         SortColumn::Modified => date_group(entry.modified, today),
         // By Dimensions too: pixel counts arrive in the background, so sections can't be made from

@@ -46,7 +46,8 @@ use windows::core::{BOOL, GUID, Interface, PCSTR, PCWSTR, implement};
 /// `System.FileExtension`, and Photos then gets no neighbors at all.
 const fn property(column: SortColumn) -> PROPERTYKEY {
     match column {
-        SortColumn::Name => PKEY_ItemNameDisplay,
+        // Arke labels are private to Arke; Windows' neighboring-file query uses name order.
+        SortColumn::Name | SortColumn::Tags => PKEY_ItemNameDisplay,
         SortColumn::Modified => PKEY_DateModified,
         SortColumn::Created => PKEY_DateCreated,
         // Windows' neighbors query has no pixel count here: by size is the nearest order.
