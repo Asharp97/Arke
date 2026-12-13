@@ -4,6 +4,187 @@ use super::*;
 use crate::explorer::groups::Row;
 use crate::settings::{Settings, SettingsStore};
 
+fn picker_folder(cx: &mut TestAppContext) -> (Entity<Explorer>, &mut VisualTestContext) {
+    let fs = FakeFs::new();
+    fs.insert_dir(
+        r"C:\pick",
+        vec![dir("folder"), file("source.txt", 1), file("target.txt", 1)],
+    );
+    let (view, cx) = setup(cx, fs, Arc::default(), r"C:\pick");
+    wait_until(cx, &view, "listing", loaded(r"C:\pick"));
+    cx.update(|_, cx| {
+        SettingsStore::global(cx).update(cx, |store, cx| {
+            store.update(
+                |s| {
+                    for (path, tags) in [
+                        (r"C:\pick\folder", "work"),
+                        (r"C:\pick\source.txt", "personal, urgent"),
+                        (r"C:\elsewhere\file.txt", "outside"),
+                        (r"C:\pick\folder\child.txt", "nested"),
+                    ] {
+                        s.file_tags.insert(
+                            arke_core::path::key(Path::new(path)),
+                            arke_core::tags::parse(tags),
+                        );
+                    }
+                },
+                cx,
+            );
+        });
+    });
+    wait_until(cx, &view, "folder tags", |v| {
+        v.model
+            .as_ref()
+            .is_some_and(|m| m.complete && m.entries.iter().any(|e| &*e.tags == "work"))
+    });
+    cx.dispatch_action(FocusFilter);
+    cx.simulate_input("target");
+    wait_until(cx, &view, "filtered target", |v| {
+        view_names(v) == ["target.txt"]
+    });
+    right_click(&view, cx, Some(0));
+    run_command(&view, cx, MenuCommand::EditTags);
+    screen::connect(cx);
+    (view, cx)
+}
+
+#[gpui::test]
+fn tag_picker_completes_folder_tags_and_accepts_new_labels(cx: &mut TestAppContext) {
+    let (view, cx) = picker_folder(cx);
+    assert_eq!(
+        screen::Screen::read(cx).labels("CheckBox"),
+        ["personal", "urgent", "work"]
+    );
+    cx.simulate_input("UR");
+    assert_eq!(screen::Screen::read(cx).labels("CheckBox"), ["urgent"]);
+    cx.simulate_keystrokes("enter");
+    assert!(
+        screen::Screen::read(cx)
+            .labels("Dialog")
+            .contains(&t!("tags.title").into_owned())
+    );
+    cx.simulate_input("wo");
+    assert_eq!(screen::Screen::read(cx).labels("CheckBox"), ["work"]);
+    cx.simulate_keystrokes("tab");
+    cx.simulate_input("new-label");
+    press_as(cx, "Button", &t!("tags.save"));
+    wait_until(cx, &view, "completed labels", |v| {
+        v.model.as_ref().is_some_and(|m| {
+            m.complete
+                && m.entries
+                    .iter()
+                    .any(|e| &*e.name == "target.txt" && &*e.tags == "new-label, urgent, work")
+        })
+    });
+}
+
+#[gpui::test]
+fn tag_picker_can_select_remove_and_cancel_without_saving(cx: &mut TestAppContext) {
+    let (view, cx) = picker_folder(cx);
+    screen::click(cx, "work");
+    screen::click(cx, "urgent");
+    screen::click(cx, "work");
+    press_as(cx, "Button", &t!("tags.save"));
+    wait_until(cx, &view, "picked label", |v| {
+        v.model.as_ref().is_some_and(|m| {
+            m.complete
+                && m.entries
+                    .iter()
+                    .any(|e| &*e.name == "target.txt" && &*e.tags == "urgent")
+        })
+    });
+    cx.simulate_keystrokes("ctrl-e");
+    screen::click(cx, "urgent");
+    screen::click(cx, "personal");
+    cx.simulate_keystrokes("escape");
+    let saved = cx.update(|_, cx| {
+        SettingsStore::global(cx)
+            .read(cx)
+            .settings
+            .file_tags
+            .clone()
+    });
+    assert_eq!(
+        saved[&arke_core::path::key(Path::new(r"C:\pick\target.txt"))],
+        ["urgent"]
+    );
+}
+
+#[gpui::test]
+fn tag_picker_arrows_choose_a_match_and_picking_supports_undo(cx: &mut TestAppContext) {
+    let (view, cx) = picker_folder(cx);
+    cx.simulate_input("r");
+    assert_eq!(
+        screen::Screen::read(cx).labels("CheckBox"),
+        ["personal", "urgent", "work"]
+    );
+    cx.simulate_keystrokes("down enter ctrl-z");
+    // Undo returns to the typed partial tag; picking it again restores the same suggestion.
+    cx.simulate_keystrokes("down enter enter");
+    wait_until(cx, &view, "arrow-picked label", |v| {
+        v.model.as_ref().is_some_and(|m| {
+            m.complete
+                && m.entries
+                    .iter()
+                    .any(|e| &*e.name == "target.txt" && &*e.tags == "urgent")
+        })
+    });
+}
+
+#[gpui::test]
+fn tag_picker_searches_beyond_the_initial_suggestion_limit(cx: &mut TestAppContext) {
+    let fs = FakeFs::new();
+    let mut entries: Vec<_> = (0..80)
+        .map(|ix| file(&format!("item-{ix:03}.txt"), 1))
+        .collect();
+    entries.push(file("target.txt", 1));
+    fs.insert_dir(r"C:\many-tags", entries);
+    let (view, cx) = setup(cx, fs, Arc::default(), r"C:\many-tags");
+    wait_until(cx, &view, "listing", loaded(r"C:\many-tags"));
+    cx.update(|_, cx| {
+        SettingsStore::global(cx).update(cx, |store, cx| {
+            store.update(
+                |s| {
+                    for ix in 0..80 {
+                        s.file_tags.insert(
+                            arke_core::path::key(Path::new(&format!(
+                                r"C:\many-tags\item-{ix:03}.txt"
+                            ))),
+                            vec![format!("tag-{ix:03}")],
+                        );
+                    }
+                },
+                cx,
+            );
+        });
+    });
+    wait_until(cx, &view, "folder labels", |v| {
+        v.model
+            .as_ref()
+            .is_some_and(|m| m.complete && m.entries.iter().any(|e| &*e.tags == "tag-079"))
+    });
+    cx.dispatch_action(FocusFilter);
+    cx.simulate_input("target");
+    wait_until(cx, &view, "target only", |v| {
+        view_names(v) == ["target.txt"]
+    });
+    right_click(&view, cx, Some(0));
+    run_command(&view, cx, MenuCommand::EditTags);
+    screen::connect(cx);
+    assert_eq!(screen::Screen::read(cx).labels("CheckBox").len(), 64);
+    cx.simulate_input("079");
+    assert_eq!(screen::Screen::read(cx).labels("CheckBox"), ["tag-079"]);
+    cx.simulate_keystrokes("enter enter");
+    wait_until(cx, &view, "tag outside first page", |v| {
+        v.model.as_ref().is_some_and(|m| {
+            m.complete
+                && m.entries
+                    .iter()
+                    .any(|e| &*e.name == "target.txt" && &*e.tags == "tag-079")
+        })
+    });
+}
+
 #[gpui::test]
 fn ctrl_e_edits_the_selection_when_the_menu_entry_is_hidden(cx: &mut TestAppContext) {
     let fs = FakeFs::new();

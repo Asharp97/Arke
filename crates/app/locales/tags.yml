@@ -1,5 +1,53 @@
 _version: 2
 
+tags.available:
+  en: Tags in this folder
+  zh-TW: 此資料夾中的標籤
+  zh-CN: 此文件夹中的标签
+  de: Tags in diesem Ordner
+  es: Etiquetas de esta carpeta
+  pt-BR: Etiquetas desta pasta
+  ja: このフォルダーのタグ
+  ru: Метки в этой папке
+  fr: Étiquettes de ce dossier
+  ko: 이 폴더의 태그
+
+tags.picker_help:
+  en: "Type to find a tag. Use ↑/↓ and Enter, or Tab, to choose."
+  zh-TW: 輸入文字尋找標籤。使用 ↑/↓ 和 Enter，或 Tab 選取。
+  zh-CN: 输入文字查找标签。使用 ↑/↓ 和 Enter，或 Tab 选择。
+  de: "Tippen, um Tags zu finden. Mit ↑/↓ und Enter oder Tab auswählen."
+  es: "Escribe para buscar. Usa ↑/↓ y Enter, o Tab, para elegir."
+  pt-BR: "Digite para buscar. Use ↑/↓ e Enter, ou Tab, para escolher."
+  ja: 入力してタグを検索。↑/↓ と Enter、または Tab で選択。
+  ru: Введите текст для поиска. Выберите с помощью ↑/↓ и Enter или Tab.
+  fr: "Saisissez pour rechercher. Utilisez ↑/↓ et Entrée, ou Tab, pour choisir."
+  ko: 입력하여 태그를 찾으세요. ↑/↓와 Enter 또는 Tab으로 선택하세요.
+
+tags.no_suggestions:
+  en: No matching tags. Type a new tag to create it.
+  zh-TW: 沒有符合的標籤。輸入新標籤即可建立。
+  zh-CN: 没有匹配的标签。输入新标签即可创建。
+  de: Keine passenden Tags. Neuen Tag eingeben, um ihn zu erstellen.
+  es: No hay coincidencias. Escribe una etiqueta nueva para crearla.
+  pt-BR: Nenhuma etiqueta encontrada. Digite uma nova para criá-la.
+  ja: 一致するタグがありません。新しいタグを入力して作成できます。
+  ru: Нет подходящих меток. Введите новую метку, чтобы создать её.
+  fr: Aucune correspondance. Saisissez une nouvelle étiquette pour la créer.
+  ko: 일치하는 태그가 없습니다. 새 태그를 입력하여 만드세요.
+
+tags.more_suggestions:
+  en: "Showing %{shown} of %{total}. Type more to narrow the list."
+  zh-TW: "顯示 %{total} 個中的 %{shown} 個。繼續輸入以縮小範圍。"
+  zh-CN: "显示 %{total} 个中的 %{shown} 个。继续输入以缩小范围。"
+  de: "%{shown} von %{total} angezeigt. Weiter tippen, um die Liste einzugrenzen."
+  es: "Mostrando %{shown} de %{total}. Escribe más para reducir la lista."
+  pt-BR: "Mostrando %{shown} de %{total}. Digite mais para filtrar a lista."
+  ja: "%{total} 件中 %{shown} 件を表示。さらに入力して絞り込めます。"
+  ru: "Показано %{shown} из %{total}. Введите больше символов для уточнения."
+  fr: "%{shown} sur %{total} affichées. Continuez à saisir pour affiner la liste."
+  ko: "%{total}개 중 %{shown}개 표시. 더 입력하여 목록을 좁히세요."
+
 tag_filter.title:
   en: Filter by tags
   zh-TW: 依標籤篩選

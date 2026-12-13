@@ -62,14 +62,14 @@ impl TagSelection {
     }
 }
 
-struct TagCount {
-    label: String,
-    count: usize,
+pub(super) struct TagCount {
+    pub(super) label: String,
+    pub(super) count: usize,
 }
 
 struct Catalog {
     key: (Gen, u64),
-    tags: Vec<TagCount>,
+    tags: Arc<[TagCount]>,
 }
 
 impl Catalog {
@@ -109,6 +109,12 @@ pub(super) struct TagFilter {
 }
 
 impl TagFilter {
+    pub(super) fn folder_tags(&self) -> Arc<[TagCount]> {
+        self.catalog
+            .as_ref()
+            .map_or_else(Arc::default, |catalog| Arc::clone(&catalog.tags))
+    }
+
     pub(super) fn new(cx: &mut App) -> Self {
         Self {
             selection: TagSelection::default(),
@@ -152,7 +158,8 @@ impl Explorer {
             return;
         }
         if model.entries.len() <= INLINE_TAG_COUNT_MAX {
-            self.tag_filter.catalog = Some(Catalog::collect(key, &model.entries));
+            let catalog = Catalog::collect(key, &model.entries);
+            self.publish_tag_catalog(catalog, cx);
             self.tag_filter.inflight = None;
             self.tag_filter.task = None;
             return;
@@ -174,11 +181,20 @@ impl Explorer {
                     .as_ref()
                     .is_some_and(|m| (m.generation, m.version) == key)
                 {
-                    this.tag_filter.catalog = Some(catalog);
+                    this.publish_tag_catalog(catalog, cx);
                     cx.notify();
                 }
             });
         }));
+    }
+
+    fn publish_tag_catalog(&mut self, catalog: Catalog, cx: &mut Context<Self>) {
+        if let Some(editor) = &self.tag_editor {
+            editor.update(cx, |editor, cx| {
+                editor.set_folder_tags(Arc::clone(&catalog.tags), cx);
+            });
+        }
+        self.tag_filter.catalog = Some(catalog);
     }
 
     pub(super) fn close_tag_filter(&mut self, cx: &mut Context<Self>) {

@@ -17,6 +17,9 @@ used. Feedback in [issues](https://github.com/Koimsurai/Arke/issues) is welcome.
 - Add Arke labels to selected files and folders with **Ctrl+E** or **Edit tags…** in their
   right-click menu. Hide that menu entry with **Settings → Context menu → Edit tags…**;
   the keyboard shortcut remains available. Choose
+  existing tags from the editor's folder picker, or type part of a tag to see matching labels
+  from this folder. Use **↑/↓** and **Enter**, **Tab**, or the checkboxes to pick them; new tags
+  can still be typed directly. **Save** applies the labels and **Cancel** discards changes. Choose
   **Sort → Tags**, then enable grouping in View options to make sections for each set of tags,
   including **Untagged**. Labels ignore case and accept commas or semicolons as separators.
   In Details view, enable **Tags** in **Visible columns** or the column header's right-click menu;
